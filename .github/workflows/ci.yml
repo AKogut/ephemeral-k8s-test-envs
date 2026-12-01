@@ -428,7 +428,7 @@ jobs:
       # is not, and still runs — a fork's images are held to the same rule.
       - name: Publish it to code scanning
         if: env.CAN_WRITE == 'true'
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: trivy-${{ matrix.component }}.sarif
           category: trivy-${{ matrix.component }}
@@ -534,7 +534,7 @@ jobs:
       # is not, and still runs — a fork's images are held to the same rule.
       - name: Publish it to code scanning
         if: env.CAN_WRITE == 'true'
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: trivy-api-tests.sarif
           category: trivy-api-tests
@@ -613,7 +613,7 @@ jobs:
       # is not, and still runs — a fork's images are held to the same rule.
       - name: Publish it to code scanning
         if: env.CAN_WRITE == 'true'
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: trivy-aggregator.sarif
           category: trivy-aggregator
