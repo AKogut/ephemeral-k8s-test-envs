@@ -16,8 +16,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.6",
-    "allure-playwright": "^3.14.0",
+    "@types/node": "^26.6.11",
+    "allure-playwright": "^3.15.0",
     "typescript": "^6.0.3"
   }
 }
