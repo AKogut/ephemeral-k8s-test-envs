@@ -11,7 +11,7 @@ records why it is built this way.
 
 | What | When | Does | Merges |
 |---|---|---|---|
-| Dependabot, npm | monthly | Minor and patch updates of all six packages in one pull request, and security updates in another | yes, once CI is green |
+| Dependabot, npm | monthly | Minor and patch updates of all six packages in one pull request, and each security update in a pull request of its own | yes, once CI is green |
 | Dependabot, GitHub Actions | monthly | New action releases, by commit SHA, in one pull request | yes, once CI is green |
 | Dependabot, base images | weekly | A new Node patch release, or a rebuild of the same tag, by digest | yes, once CI is green |
 | Renovate | monthly | Everything else that is pinned: kind, the node image, kubectl, Helm, Calico, the Traefik chart, versitygw, Postgres, and the probe images | yes, for minor and patch, once CI is green |
