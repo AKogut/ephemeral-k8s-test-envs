@@ -72,7 +72,7 @@ function stubFetch(answers: Array<() => Response>): { urls: string[]; restore: (
 
   globalThis.fetch = (input: FetchInput): Promise<Response> => {
     urls.push(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
-    return Promise.resolve().then(answers[Math.min(urls.length, answers.length) - 1]!);
+    return Promise.resolve().then(answers[Math.min(urls.length, answers.length) - 1]);
   };
 
   return {
