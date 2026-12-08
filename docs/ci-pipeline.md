@@ -2,7 +2,11 @@
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) takes a pull request
 from "opened" to "environment destroyed and proven gone". It is the only
-workflow a pull request runs. The others never check a pull request:
+workflow that checks a pull request.
+[`dependabot-auto-merge.yml`](../.github/workflows/dependabot-auto-merge.yml)
+starts on every one too, but acts only on Dependabot's: it queues a minor,
+patch or digest update to merge once the checks pass, and labels a major for a
+person. The others never check a pull request:
 [`fleet.yml`](../.github/workflows/fleet.yml) reads the run history weekly,
 [`prune-images.yml`](../.github/workflows/prune-images.yml) deletes published
 images the same way the pipeline deletes namespaces,
@@ -46,7 +50,7 @@ script does not wait behind a coverage run, and the run page names what broke.
 | `Typecheck and build` | Type errors, and a build that no longer compiles |
 | `API suite typecheck` | The same, for the Playwright suite |
 | `Shell scripts` | `shellcheck` — shell bugs are otherwise found in production |
-| `Shard planner` | 214 unit tests, **gated** at 99% lines / 94% branches / 100% functions, with versitygw alongside so the storage client is tested against a real endpoint; then asserts the plan covers every spec file exactly once |
+| `Shard planner` | 224 unit tests, **gated** at 99% lines / 94% branches / 100% functions, with versitygw alongside so the storage client is tested against a real endpoint; then asserts the plan covers every spec file exactly once |
 | `Helm chart` | Lint with both value sets; render at 1, 2, 4, 8, 16 shards; the quota tracks the shard count; no shared volume survives anywhere in the chart; invalid values are **rejected**; security defaults are actually applied |
 | `Build <service> image` ×3 | The image builds, is scanned, and starts, serves and shuts down cleanly |
 | `Build the test runner image` | The planner works *inside* the image, and no browsers came with it |
@@ -275,6 +279,9 @@ permissions:
 
 # …and Deploy, test, aggregate, tear down, alone:
   pull-requests: write      # post the summary comment
+
+# Report the health of main, which runs on main only:
+  issues: write             # open, update or close the main-red issue
 ```
 
 ## A pull request from a fork
@@ -320,8 +327,9 @@ change needs it.
 ### Which checks gate a merge
 
 All twenty-three jobs are required by the `main` ruleset. Every one of them runs
-unconditionally — no job in this workflow carries an `if:` — so a required check
-here cannot be satisfied by a job that was skipped.
+unconditionally — the only job in this workflow with an `if:` is `Report the
+health of main`, which is not required — so a required check here cannot be
+satisfied by a job that was skipped.
 
 The one status check deliberately **not** required is `Trivy`, the code-scanning
 result. It is not a job; it is GitHub reporting on a SARIF upload, and a fork

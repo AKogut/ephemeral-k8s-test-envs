@@ -22,6 +22,7 @@ records why it is built this way.
 | `fleet.yml` | Mondays 07:00 UTC | Checks the run history: teardown proofs, environment lifetime, shard balance | — |
 | `prune-images.yml` | weekly | Deletes old published images | — |
 | `publish-wiki.yml` | on merge | Mirrors `docs/wiki/` to the wiki | — |
+| `dependabot-auto-merge.yml` | on every Dependabot pull request | Turns on auto-merge for a minor, patch or digest update, and labels a major `major-update` | — |
 
 A merge always waits for the 23 required checks. "Merges by itself" never means
 merging past a red check. A version update is also not proposed until the release
@@ -47,8 +48,8 @@ The issue closes by itself once `main` is green.
 Dependency Dashboard issue.** Majors are migrations, not bumps. Do them one at a
 time, in their own pull request:
 
-- **Node.** Move every `FROM`, the `NODE_VERSION` in `ci.yml` and `fleet.yml`,
-  `engines`, and `@types/node` together. #165 has the shape.
+- **Node.** Move every `FROM`, `NODE_VERSION` in `ci.yml`, `node-version` in
+  `fleet.yml`, `engines`, and `@types/node` together. #165 has the shape.
 - **TypeScript 7.** The code already type-checks under 7. Wait until
   `typescript-eslint` accepts TypeScript 7 in its peer range (in November 2026
   it accepted only versions below 6.1).
