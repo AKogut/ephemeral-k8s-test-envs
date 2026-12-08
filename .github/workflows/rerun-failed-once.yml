@@ -2,7 +2,7 @@ name: Retry a failed run once
 
 on:
   workflow_run:
-    workflows: ["Ephemeral environment"]
+    workflows: ["Ephemeral environment", "Fleet"]
     types: [completed]
 
 permissions:

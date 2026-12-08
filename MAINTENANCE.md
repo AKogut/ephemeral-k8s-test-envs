@@ -17,7 +17,7 @@ records why it is built this way.
 | Renovate | monthly | Everything else that is pinned: kind, the node image, kubectl, Helm, Calico, the Traefik chart, versitygw, Postgres, and the probe images | yes, for minor and patch, once CI is green |
 | `apt-get upgrade` in every runtime stage | every image build | Debian security fixes the official Node image does not carry yet | — |
 | CI on `main` | Mondays 05:00 UTC | Rebuilds and rescans every image, and runs every cluster job against today's upstream | — |
-| `rerun-failed-once.yml` | after any failed run | Reruns its failed jobs once, so a network flake needs no one | — |
+| `rerun-failed-once.yml` | after a failed run of CI or `fleet.yml` | Reruns its failed jobs once, so a network flake needs no one | — |
 | `Report the health of main` | after every run of `main` | Opens one `main-red` issue if `main` is still red after the retry, and closes it when `main` is green | — |
 | `fleet.yml` | Mondays 07:00 UTC | Checks the run history: teardown proofs, environment lifetime, shard balance | — |
 | `prune-images.yml` | weekly | Deletes old published images | — |
