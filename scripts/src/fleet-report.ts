@@ -15,6 +15,7 @@
 
 import { parseArgs, resolveOption } from './cli.js';
 import {
+  api,
   type ApiJob,
   type ApiRun,
   regressions,
@@ -39,21 +40,6 @@ Usage: fleet-report [options]
   --no-artifacts        Skip the shard-balance numbers, which need a download
   --help
 `.trim();
-
-async function api<T>(url: string, token: string): Promise<T> {
-  const response = await fetch(url, {
-    headers: {
-      accept: 'application/vnd.github+json',
-      authorization: `Bearer ${token}`,
-      'x-github-api-version': '2022-11-28',
-    },
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!response.ok) {
-    throw new Error(`GET ${url} failed: ${response.status} ${await response.text()}`);
-  }
-  return (await response.json()) as T;
-}
 
 interface ApiArtifact {
   name: string;

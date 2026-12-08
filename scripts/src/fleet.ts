@@ -45,6 +45,50 @@ export interface ApiRun {
   head_branch?: string | null;
 }
 
+/**
+ * Statuses that mean GitHub did not answer, rather than answered no. Any other
+ * failure, a 4xx included, is an answer, and asking again will not change it.
+ */
+const TRANSIENT_STATUSES = new Set([502, 503, 504]);
+/** Enough to ride out a blip, too few to hide an outage. */
+const RETRIES = 2;
+
+/**
+ * One GET against the Actions API, asked again when GitHub did not answer.
+ *
+ * A single 502 among the calls one report makes used to turn the weekly check
+ * red, which reads a bad minute at GitHub as a broken guarantee: the mistake
+ * `unproven` exists to avoid. Tests pass a `retryDelayMs` of zero.
+ */
+export async function api<T>(url: string, token: string, retryDelayMs = 2_000): Promise<T> {
+  for (let attempt = 0; ; attempt += 1) {
+    if (attempt > 0) {
+      await new Promise((resolve) => setTimeout(resolve, retryDelayMs * attempt));
+    }
+
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        headers: {
+          accept: 'application/vnd.github+json',
+          authorization: `Bearer ${token}`,
+          'x-github-api-version': '2022-11-28',
+        },
+        signal: AbortSignal.timeout(30_000),
+      });
+    } catch (error) {
+      // A dropped connection or the timeout: no answer at all.
+      if (attempt < RETRIES) continue;
+      throw error;
+    }
+
+    if (response.ok) return (await response.json()) as T;
+    const body = await response.text();
+    if (attempt < RETRIES && TRANSIENT_STATUSES.has(response.status)) continue;
+    throw new Error(`GET ${url} failed: ${response.status} ${body}`);
+  }
+}
+
 /** The job that stands an environment up and proves it is gone again. */
 export const ENVIRONMENT_JOB = 'Deploy, test, aggregate, tear down';
 /** The job that makes the third teardown layer fire. Added in #106. */
