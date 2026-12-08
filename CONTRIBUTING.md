@@ -37,7 +37,8 @@ Two things are still worth knowing before you start:
 
 - **Merging needs write access.** The `main` ruleset requires a pull request,
   squash merges only, linear history, every review thread resolved, and 23
-  passing checks — every job in the workflow — with no bypass actors. An outside
+  passing checks — every job the workflow runs on a pull request. Only a
+  repository admin can bypass it, and only when merging a pull request. An outside
   contributor cannot merge their own work here even after approval.
 - **The summary comment will not appear on your pull request.** Posting a comment
   is a write too. The identical report is in the run's job summary.
@@ -51,7 +52,7 @@ and it saves you writing a branch nobody had agreed to.
 npm install              # the linter, at the root
 npm run install:all      # dependencies for all five packages
 npm run build            # compile the three services and the scripts
-npm run test:unit        # 214 unit tests, no cluster required
+npm run test:unit        # 224 unit tests, no cluster required
 ```
 
 Both installs are needed before linting: the rules are type-aware, so ESLint
@@ -125,7 +126,7 @@ earns its place by recording a decision, a constraint or a trap:
 are stable; messages are not. Assert on the code so messages can be reworded.
 
 **Decisions with a real alternative get an ADR.** If someone could reasonably
-have chosen otherwise, write it down in `docs/adr/`. Ten exist; follow their
+have chosen otherwise, write it down in `docs/adr/`. Twelve exist; follow their
 shape — context, decision, rationale, consequences (both directions), and the
 alternatives that were rejected.
 
