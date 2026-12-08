@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  api,
   type ApiJob,
   type ApiRun,
   ENVIRONMENT_JOB,
@@ -54,6 +55,86 @@ const RUN: ApiRun = {
   created_at: '2026-08-11T15:50:00Z',
   head_branch: 'main',
 };
+
+/**
+ * Replaces the global `fetch` for one test, as in k8s.test.ts. Each request
+ * takes the next answer and the last one repeats. An answer is a function so
+ * that every request gets a body of its own, or a rejection, as a dropped
+ * connection gives.
+ */
+function stubFetch(answers: Array<() => Response>): { urls: string[]; restore: () => void } {
+  const original = globalThis.fetch;
+  const urls: string[] = [];
+
+  // Taken from `fetch` itself: the DOM lib is not loaded, so `RequestInfo` is
+  // not a global type.
+  type FetchInput = Parameters<typeof globalThis.fetch>[0];
+
+  globalThis.fetch = (input: FetchInput): Promise<Response> => {
+    urls.push(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
+    return Promise.resolve().then(answers[Math.min(urls.length, answers.length) - 1]!);
+  };
+
+  return {
+    urls,
+    restore: () => {
+      globalThis.fetch = original;
+    },
+  };
+}
+
+describe('api', () => {
+  const JOBS =
+    'https://api.github.com/repos/AKogut/ephemeral-k8s-test-envs/actions/runs/45208121833/jobs?per_page=100';
+  const failing = (status: number, message = 'Server Error') => (): Response =>
+    new Response(JSON.stringify({ message }), { status });
+
+  it('asks again after a 502 and returns the answer that follows', async () => {
+    // The scheduled report of 2026-12-07 went red on exactly this, and its
+    // rerun passed.
+    const stub = stubFetch([failing(502), () => new Response('{ "jobs": [] }')]);
+    try {
+      assert.deepEqual(await api(JOBS, 'token', 0), { jobs: [] });
+      assert.deepEqual(stub.urls, [JOBS, JOBS]);
+    } finally {
+      stub.restore();
+    }
+  });
+
+  it('still fails when GitHub keeps failing, after two more tries', async () => {
+    const stub = stubFetch([failing(502), failing(503), failing(504)]);
+    try {
+      await assert.rejects(() => api(JOBS, 'token', 0), /failed: 504/);
+      assert.equal(stub.urls.length, 3);
+    } finally {
+      stub.restore();
+    }
+  });
+
+  it('fails at once on a 4xx, which asking again will not change', async () => {
+    const stub = stubFetch([failing(404, 'Not Found')]);
+    try {
+      await assert.rejects(() => api(JOBS, 'token', 0), /failed: 404/);
+      assert.equal(stub.urls.length, 1);
+    } finally {
+      stub.restore();
+    }
+  });
+
+  it('asks again when no answer came back, and fails with that error in the end', async () => {
+    const stub = stubFetch([
+      (): Response => {
+        throw new TypeError('fetch failed');
+      },
+    ]);
+    try {
+      await assert.rejects(() => api(JOBS, 'token', 0), /fetch failed/);
+      assert.equal(stub.urls.length, 3);
+    } finally {
+      stub.restore();
+    }
+  });
+});
 
 describe('environmentLifetimeMs', () => {
   it('measures the install starting to the teardown being proved', () => {
