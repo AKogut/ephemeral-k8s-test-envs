@@ -8,7 +8,7 @@ workflow a pull request runs. The others never check a pull request:
 images the same way the pipeline deletes namespaces,
 [`publish-wiki.yml`](../.github/workflows/publish-wiki.yml) mirrors `docs/wiki/`
 on merge, and [`rerun-failed-once.yml`](../.github/workflows/rerun-failed-once.yml)
-retries a failed run of this one, once.
+retries a failed run of this one or of `fleet.yml`, once.
 
 ```
         no cluster needed — all at once                  one cluster each
@@ -348,11 +348,12 @@ red for three weeks before anyone opened one. Three things now cover that gap:
   reads the history. It rebuilds and rescans every image, so a new advisory
   shows up in code scanning without a commit, and it runs every cluster job
   against today's upstream.
-- **One automatic retry.** When a run fails on its first attempt,
-  `rerun-failed-once.yml` reruns its failed jobs. Network flakes stop needing a
-  person: a `kind` download that came back without a checksum, or a GHCR pull
-  that failed four times in a minute. A second failure is left alone, because
-  a real regression fails twice.
+- **One automatic retry.** When a run of the pipeline or of `Fleet` fails on
+  its first attempt, `rerun-failed-once.yml` reruns its failed jobs. Network
+  flakes stop needing a person: a `kind` download that came back without a
+  checksum, a GHCR pull that failed four times in a minute, or an error from
+  GitHub's API while `Fleet` reads the history. A second failure is left
+  alone, because a real regression fails twice.
 - **One issue for a red `main`.** `Report the health of main` runs after every
   run of `main` that is not a pull request. If anything failed after the
   retry, it opens an issue labelled `main-red`, or comments on the one that is
