@@ -1,6 +1,7 @@
 # ADR 0012 — The repository keeps itself current, and says when it cannot
 
-**Status:** accepted
+**Status:** accepted; the automatic merges of item 4 are superseded by
+[ADR 0013](0013-updates-merge-when-the-owner-says-so.md)
 **Date:** 2026-11-19
 
 ## Context

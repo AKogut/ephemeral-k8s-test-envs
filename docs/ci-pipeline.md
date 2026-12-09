@@ -2,11 +2,8 @@
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) takes a pull request
 from "opened" to "environment destroyed and proven gone". It is the only
-workflow that checks a pull request.
-[`dependabot-auto-merge.yml`](../.github/workflows/dependabot-auto-merge.yml)
-starts on every one too, but acts only on Dependabot's: it queues a minor,
-patch or digest update to merge once the checks pass, and labels a major for a
-person. The others never check a pull request:
+workflow that checks a pull request, and none merges one
+([ADR 0013](adr/0013-updates-merge-when-the-owner-says-so.md)). The others:
 [`fleet.yml`](../.github/workflows/fleet.yml) reads the run history weekly,
 [`prune-images.yml`](../.github/workflows/prune-images.yml) deletes published
 images the same way the pipeline deletes namespaces,
