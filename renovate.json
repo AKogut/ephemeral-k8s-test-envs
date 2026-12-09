@@ -7,9 +7,7 @@
   "timezone": "UTC",
   "minimumReleaseAge": "3 days",
   "prHourlyLimit": 0,
-  "automerge": true,
-  "automergeType": "pr",
-  "platformAutomerge": true,
+  "automerge": false,
   "customManagers": [
     {
       "customType": "regex",
@@ -90,11 +88,6 @@
       "matchDepNames": ["postgres"],
       "matchUpdateTypes": ["major"],
       "enabled": false
-    },
-    {
-      "description": "A major version is a decision for a person, never an automatic merge",
-      "matchUpdateTypes": ["major"],
-      "automerge": false
     }
   ]
 }

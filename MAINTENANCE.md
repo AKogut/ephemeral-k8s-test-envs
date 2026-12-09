@@ -1,20 +1,22 @@
 # Maintaining this repository
 
 **Status: maintenance**, since 2026-11-19. No new features are planned.
-Dependencies, base images, pinned tools and security fixes are kept current
-without a person, and the repository opens an issue when it cannot cope on its
-own. This file says what runs by itself, what still needs someone, and which
-settings all of it depends on. [ADR 0012](docs/adr/0012-the-repository-keeps-itself-current.md)
-records why it is built this way.
+Updates to dependencies, base images, pinned tools and security fixes are
+proposed without a person, and the repository opens an issue when it cannot cope
+on its own. Nothing merges until the owner says so. This file says what runs by
+itself, what still needs someone, and which settings all of it depends on.
+[ADR 0012](docs/adr/0012-the-repository-keeps-itself-current.md) records why it
+is built this way, and [ADR 0013](docs/adr/0013-updates-merge-when-the-owner-says-so.md)
+why merges wait for the owner.
 
 ## What runs by itself
 
 | What | When | Does | Merges |
 |---|---|---|---|
-| Dependabot, npm | monthly | Minor and patch updates of all six packages in one pull request, and each security update in a pull request of its own | yes, once CI is green |
-| Dependabot, GitHub Actions | monthly | New action releases, by commit SHA, in one pull request | yes, once CI is green |
-| Dependabot, base images | weekly | A new Node patch release, or a rebuild of the same tag, by digest | yes, once CI is green |
-| Renovate | monthly | Everything else that is pinned: kind, the node image, kubectl, Helm, Calico, the Traefik chart, versitygw, Postgres, and the probe images | yes, for minor and patch, once CI is green |
+| Dependabot, npm | monthly | Minor and patch updates of all six packages in one pull request, and each security update in a pull request of its own | no, the owner does |
+| Dependabot, GitHub Actions | monthly | New action releases, by commit SHA, in one pull request | no, the owner does |
+| Dependabot, base images | weekly | A new Node patch release, or a rebuild of the same tag, by digest | no, the owner does |
+| Renovate | monthly | Everything else that is pinned: kind, the node image, kubectl, Helm, Calico, the Traefik chart, versitygw, Postgres, and the probe images | no, the owner does |
 | `apt-get upgrade` in every runtime stage | every image build | Debian security fixes the official Node image does not carry yet | — |
 | CI on `main` | Mondays 05:00 UTC | Rebuilds and rescans every image, and runs every cluster job against today's upstream | — |
 | `rerun-failed-once.yml` | after a failed run of CI or `fleet.yml` | Reruns its failed jobs once, so a network flake needs no one | — |
@@ -22,14 +24,16 @@ records why it is built this way.
 | `fleet.yml` | Mondays 07:00 UTC | Checks the run history: teardown proofs, environment lifetime, shard balance | — |
 | `prune-images.yml` | weekly | Deletes old published images | — |
 | `publish-wiki.yml` | on merge | Mirrors `docs/wiki/` to the wiki | — |
-| `dependabot-auto-merge.yml` | on every Dependabot pull request | Turns on auto-merge for a minor, patch or digest update, and labels a major `major-update` | — |
 
-A merge always waits for the 23 required checks. "Merges by itself" never means
-merging past a red check. A version update is also not proposed until the release
-is three days old, for Dependabot and Renovate alike. Security updates do not
-wait.
+A merge always waits for the 23 required checks, and for the owner. A version
+update is also not proposed until the release is three days old, for Dependabot
+and Renovate alike. Security updates do not wait.
 
 ## What needs a person
+
+**Every update pull request.** Dependabot's and Renovate's pull requests wait
+until the owner merges them or tells the portfolio's maintenance agent to. A
+security update is the one to take first.
 
 **An open `main-red` issue.** The scheduled or post-merge run of `main` failed
 twice. Open the run linked in the issue and read the first failing job. In this
@@ -44,8 +48,8 @@ repository's history the cause has been one of:
 
 The issue closes by itself once `main` is green.
 
-**A pull request labelled `major-update`, or a major version in Renovate's
-Dependency Dashboard issue.** Majors are migrations, not bumps. Do them one at a
+**A major version, in a Dependabot pull request or in Renovate's Dependency
+Dashboard issue.** Majors are migrations, not bumps. Do them one at a
 time, in their own pull request:
 
 - **Node.** Move every `FROM`, `NODE_VERSION` in `ci.yml`, `node-version` in
@@ -68,7 +72,7 @@ reviewed. Check them if something above stops happening.
 
 | Setting | Value |
 |---|---|
-| Pull requests: allow auto-merge | on |
+| Pull requests: allow auto-merge | on, but nothing turns it on for a pull request since [ADR 0013](docs/adr/0013-updates-merge-when-the-owner-says-so.md) |
 | Pull requests: merge method | squash only |
 | Ruleset on `main` | 23 required checks, no up-to-date requirement, 0 approvals |
 | Actions: require actions to be pinned to a full-length commit SHA | on |
@@ -77,9 +81,6 @@ reviewed. Check them if something above stops happening.
 
 ## Known limitations
 
-- A merge made by auto-merge with the workflow token does not start a `push`
-  run on `main`. The pull request ran the full pipeline before it merged, and
-  the Monday run checks `main` as merged.
 - Two builds of the same commit a week apart can differ in Debian patch
   versions, because of `apt-get upgrade`. Every build is scanned.
 - Numbers quoted in the README (image sizes, test counts, timings) are dated

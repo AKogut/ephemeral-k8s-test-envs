@@ -34,9 +34,10 @@ is merged.
 > including what it costs.
 
 > **Status: maintenance.** No new features are planned. Dependencies, base
-> images, pinned tools and security fixes are updated and merged without a
-> person once the full pipeline passes, `main` is rebuilt and checked every
-> week, and a `main` that stays red opens an issue.
+> images, pinned tools and security fixes arrive as pull requests without a
+> person, and merge when the owner says so once the full pipeline passes
+> ([ADR 0013](docs/adr/0013-updates-merge-when-the-owner-says-so.md)). `main` is
+> rebuilt and checked every week, and a `main` that stays red opens an issue.
 > [MAINTENANCE.md](MAINTENANCE.md) says what runs by itself and what still needs
 > someone.
 
