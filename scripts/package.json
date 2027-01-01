@@ -18,8 +18,8 @@
     "fleet": "node --import tsx src/fleet-report.ts"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "tsx": "^4.23.15",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.17",
     "typescript": "^6.0.3"
   }
 }
